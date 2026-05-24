@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<!--
+  Market Briefing template.
+  Placeholders use {{DOUBLE_BRACES}} — replace them when filling in.
+  All styles are inline so the file works offline with a double-click.
+-->
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Daily Market Briefing — Sunday, May 24, 2026</title>
+<style>
+  :root {
+    --bg: #0b0d12;
+    --bg-elev: #141821;
+    --bg-card: #1a1f2b;
+    --border: #2a3142;
+    --text: #e6e9ef;
+    --text-dim: #9aa3b3;
+    --text-faint: #6b7280;
+    --accent: #6ea8ff;
+    --green: #16a34a;
+    --green-bg: rgba(22, 163, 74, 0.10);
+    --green-border: rgba(22, 163, 74, 0.35);
+    --red: #dc2626;
+    --red-bg: rgba(220, 38, 38, 0.10);
+    --red-border: rgba(220, 38, 38, 0.35);
+    --amber: #d97706;
+  }
+  [data-theme="light"] {
+    --bg: #f7f8fa;
+    --bg-elev: #ffffff;
+    --bg-card: #ffffff;
+    --border: #e2e5eb;
+    --text: #1a1d24;
+    --text-dim: #4a525e;
+    --text-faint: #7a8290;
+    --accent: #2563eb;
+    --green-bg: rgba(22, 163, 74, 0.08);
+    --green-border: rgba(22, 163, 74, 0.30);
+    --red-bg: rgba(220, 38, 38, 0.08);
+    --red-border: rgba(220, 38, 38, 0.30);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 15px; line-height: 1.55;
+  }
+  .container { max-width: 1200px; margin: 0 auto; padding: 24px 20px 80px; }
+
+  /* Header */
+  header.briefing {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    border-bottom: 1px solid var(--border); padding-bottom: 20px; margin-bottom: 28px;
+    gap: 20px; flex-wrap: wrap;
+  }
+  header.briefing .title h1 {
+    margin: 0 0 6px; font-size: 28px; font-weight: 700; letter-spacing: -0.01em;
+  }
+  header.briefing .title .meta { color: var(--text-dim); font-size: 13px; }
+  header.briefing .title .summary {
+    margin-top: 12px; color: var(--text-dim); font-size: 15px; max-width: 720px;
+  }
+  .theme-toggle {
+    background: var(--bg-elev); color: var(--text); border: 1px solid var(--border);
+    border-radius: 6px; padding: 8px 14px; font-size: 13px; cursor: pointer;
+  }
+  .theme-toggle:hover { border-color: var(--accent); }
+
+  /* Section headings */
+  h2.section { font-size: 20px; margin: 36px 0 16px; font-weight: 600; }
+  h3.subsection {
+    font-size: 14px; text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--text-dim); margin: 18px 0 10px; font-weight: 600;
+  }
+
+  /* Predictions section */
+  .predictions-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 18px;
+  }
+  @media (max-width: 800px) { .predictions-grid { grid-template-columns: 1fr; } }
+
+  .pred-column {
+    border: 1px solid var(--border); border-radius: 10px; padding: 18px;
+    background: var(--bg-elev);
+  }
+  .pred-column.rise { border-color: var(--green-border); background: var(--green-bg); }
+  .pred-column.fall { border-color: var(--red-border); background: var(--red-bg); }
+  .pred-column .col-header {
+    font-size: 18px; font-weight: 700; margin: 0 0 14px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .pred-column.rise .col-header { color: var(--green); }
+  .pred-column.fall .col-header { color: var(--red); }
+
+  .pick {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 8px; padding: 12px 14px; margin-bottom: 10px;
+  }
+  .pick .pick-head {
+    display: flex; justify-content: space-between; align-items: baseline;
+    gap: 10px; margin-bottom: 6px; flex-wrap: wrap;
+  }
+  .pick .ticker {
+    font-weight: 700; font-size: 16px; font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  }
+  .pick .company { color: var(--text-dim); font-size: 13px; }
+  .pick .price { font-size: 13px; color: var(--text); }
+  .pick .change.pos { color: var(--green); font-weight: 600; }
+  .pick .change.neg { color: var(--red); font-weight: 600; }
+  .pick .score-badge {
+    display: inline-block; padding: 2px 8px; border-radius: 12px;
+    font-size: 11px; font-weight: 700; font-family: ui-monospace, monospace;
+    background: var(--bg-elev); border: 1px solid var(--border);
+  }
+  .pick .reasoning { font-size: 13.5px; color: var(--text-dim); margin-top: 8px; line-height: 1.5; }
+  .pick .geo-tag {
+    display: inline-block; font-size: 10px; padding: 1px 6px;
+    background: rgba(110, 168, 255, 0.12); color: var(--accent);
+    border: 1px solid rgba(110, 168, 255, 0.35); border-radius: 4px;
+    margin-left: 6px; font-weight: 600; vertical-align: middle;
+  }
+
+  /* Geopolitical section */
+  .geo-grid {
+    display: grid; grid-template-columns: 1fr; gap: 16px;
+  }
+  .geo-card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    border-radius: 8px; padding: 16px 18px;
+  }
+  .geo-card .geo-theme {
+    font-size: 16px; font-weight: 700; margin: 0 0 8px;
+    color: var(--text);
+  }
+  .geo-card .geo-context {
+    font-size: 13.5px; color: var(--text-dim); margin: 0 0 12px; line-height: 1.55;
+  }
+  .geo-card .geo-split {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 10px;
+  }
+  @media (max-width: 700px) { .geo-card .geo-split { grid-template-columns: 1fr; } }
+  .geo-side {
+    border-radius: 6px; padding: 10px 12px; font-size: 13px;
+  }
+  .geo-side.winners {
+    background: var(--green-bg); border: 1px solid var(--green-border);
+  }
+  .geo-side.losers {
+    background: var(--red-bg); border: 1px solid var(--red-border);
+  }
+  .geo-side .geo-label {
+    font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em;
+    font-weight: 700; margin-bottom: 6px;
+  }
+  .geo-side.winners .geo-label { color: var(--green); }
+  .geo-side.losers .geo-label { color: var(--red); }
+  .geo-side ul { margin: 0; padding-left: 18px; }
+  .geo-side li { margin-bottom: 4px; line-height: 1.5; }
+  .geo-side .geo-ticker {
+    font-family: ui-monospace, monospace; font-weight: 600; color: var(--accent);
+  }
+  .geo-card .geo-sources {
+    margin-top: 10px; font-size: 12px; color: var(--text-faint);
+  }
+  .geo-card .geo-sources a {
+    color: var(--accent); text-decoration: none; margin-right: 10px;
+  }
+  .geo-card .geo-sources a:hover { text-decoration: underline; }
+
+  /* News cards */
+  .news-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 14px;
+  }
+  .news-card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 8px; padding: 14px 16px;
+  }
+  .news-card .news-head {
+    font-size: 15px; font-weight: 600; margin: 0 0 6px; line-height: 1.4;
+  }
+  .news-card .news-meta {
+    font-size: 12px; color: var(--text-faint); margin-bottom: 8px;
+    display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+  }
+  .news-card .ticker-chip {
+    font-family: ui-monospace, monospace; font-size: 11px;
+    background: var(--bg-elev); border: 1px solid var(--border);
+    padding: 1px 6px; border-radius: 4px; color: var(--accent);
+  }
+  .news-card .catalyst-chip {
+    font-size: 11px; padding: 1px 6px; border-radius: 4px;
+    background: var(--bg-elev); border: 1px solid var(--border);
+  }
+  .news-card .catalyst-chip.pos { color: var(--green); border-color: var(--green-border); }
+  .news-card .catalyst-chip.neg { color: var(--red); border-color: var(--red-border); }
+  .news-card .catalyst-chip.neu { color: var(--text-dim); }
+  .news-card p.summary { margin: 8px 0; font-size: 13.5px; color: var(--text-dim); }
+  .news-card a.source {
+    font-size: 12px; color: var(--accent); text-decoration: none;
+  }
+  .news-card a.source:hover { text-decoration: underline; }
+
+  /* Fundamentals table */
+  .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; }
+  table.fundamentals {
+    width: 100%; border-collapse: collapse; font-size: 13px;
+    background: var(--bg-card);
+  }
+  table.fundamentals th, table.fundamentals td {
+    padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  table.fundamentals th {
+    background: var(--bg-elev); font-weight: 600; cursor: pointer;
+    user-select: none; position: sticky; top: 0;
+  }
+  table.fundamentals th:hover { color: var(--accent); }
+  table.fundamentals th .sort-indicator { color: var(--text-faint); font-size: 10px; margin-left: 4px; }
+  table.fundamentals tbody tr:hover { background: var(--bg-elev); }
+  table.fundamentals td.num { text-align: right; font-family: ui-monospace, monospace; }
+  table.fundamentals td.ticker { font-family: ui-monospace, monospace; font-weight: 600; color: var(--accent); }
+
+  /* Footer */
+  footer.disclaimer {
+    margin-top: 50px; padding: 18px 20px; border: 1px solid var(--border);
+    border-radius: 8px; background: var(--bg-elev); color: var(--text-dim);
+    font-size: 12.5px; line-height: 1.6;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header class="briefing">
+    <div class="title">
+      <h1>Daily Market Briefing — Sunday, May 24, 2026</h1>
+      <div class="meta">Generated May 24, 2026 · Reflecting Friday May 22 close · US & India coverage</div>
+      <p class="summary">US markets closed an 8th straight winning week at records on US-Iran ceasefire optimism, even as Brent rebounded above $103 on Iran's uranium decision. Indian indices snapped back with banks leading; Sensex +232, Nifty +65. The dominant theme remains the 2026 Iran war and the Strait of Hormuz: every oil-sensitive name, defense contractor, and shipping operator moves on each negotiation headline. Both US (Memorial Day) and a fresh week ahead make Monday May 25 a US holiday — but India opens normally with energy and defense in focus.</p>
+    </div>
+    <button class="theme-toggle" onclick="toggleTheme()">Toggle theme</button>
+  </header>
+
+  <!-- ============ PREDICTIONS ============ -->
+  <h2 class="section">Today's predictions</h2>
+  <div class="predictions-grid">
+
+    <div class="pred-column rise">
+      <div class="col-header">▲ Likely to rise today</div>
+
+      <h3 class="subsection">United States</h3>
+      
+<div class="pick">
+  <div class="pick-head">
+    <span><span class="ticker">DELL</span> <span class="company">Dell Technologies</span></span>
+    <span class="price">$294.89 <span class="change pos">+16.8%</span></span>
+    <span class="score-badge">+6</span>
+  </div>
+  <div class="reasoning">
+    News: Lenovo's blowout Q4 (AI revenue +84% YoY, total +27%) re-rated the entire AI-server complex on Friday;
+    Dell sits squarely in the path with its FY26 earnings due May 28 and a previously disclosed $18.4B AI-server backlog.
+    Fundamentals: P/E 28-34x is elevated vs the 10-year mean of ~17x, but FY26 revenue grew 18.8% to $113.5B and the
+    forward P/E drops to ~23x on consensus. Momentum: closed at $294.89, within 1% of its all-time high — strong technical
+    setup into earnings.
+  </div>
+</div>
+<div class="pick">
+  <div class="pick-head">
+    <span><span class="ticker">LMT</span> <span class="company">Lockheed Martin</span> <span class="geo-tag">🌐 Geopolitical</span></span>
+    <span class="price">$533.24 <span class="change pos">+2.0%</span></span>
+    <span class="score-badge">+5</span>
+  </div>
+  <div class="reasoning">
+    News: $879M Navy munitions order awarded May 18; CEO at Bernstein conference May 21. Geopolitical: Live US-Iran
+    conflict with naval blockade still active; "Project Freedom" Strait of Hormuz escort operation drives sustained
+    munitions demand. Fundamentals: P/E 25.8, EPS $20.62, 2.6% dividend yield. Stock is still ~23% off its 52-week
+    high of $692 despite the geopolitical backdrop — Citi's recent target cut to $571 already absorbed.
+  </div>
+</div>
+<div class="pick">
+  <div class="pick-head">
+    <span><span class="ticker">XOM</span> <span class="company">ExxonMobil</span> <span class="geo-tag">🌐 Geopolitical</span></span>
+    <span class="price">$155.29 <span class="change pos">+0.7%</span></span>
+    <span class="score-badge">+5</span>
+  </div>
+  <div class="reasoning">
+    News: Reportedly negotiating Venezuela oil restart plus Nigeria deepwater. Geopolitical: Brent above $103 with
+    persistent Hormuz disruption — refining margins widened sharply with Brent-WTI spread averaging $12/bbl.
+    Fundamentals: P/E 26.6 (above 10-year avg, justified by elevated cycle prices), ROE 9.9%, D/E just 0.18, EPS $5.94.
+    Forward P/E 13.1 reflects the structural shift higher in oil price assumptions through 2026.
+  </div>
+</div>
+<div class="pick">
+  <div class="pick-head">
+    <span><span class="ticker">MRK</span> <span class="company">Merck &amp; Co.</span></span>
+    <span class="price">$111.38 <span class="change pos">+5.6%</span></span>
+    <span class="score-badge">+4</span>
+  </div>
+  <div class="reasoning">
+    News: Friday's biggest Dow gainer (+5.6%) after Merck and partner Sichuan Kelun-Biotech's experimental cancer
+    treatment combined with Keytruda met its primary endpoint in a late-stage lung cancer trial, reducing risk of
+    progression or death by ~65%. Validates Keytruda's franchise extension against rising PD-1/VEGF threats.
+    Fundamentals: P/E 31.2, EPS $3.57 (TTM), the P/E sits 43% below its 10-year average — unusually cheap on Merck's
+    own history despite the franchise still generating $31.7B/yr from Keytruda.
+  </div>
+</div>
+<div class="pick">
+  <div class="pick-head">
+    <span><span class="ticker">EL</span> <span class="company">Estée Lauder</span></span>
+    <span class="price">~$80 <span class="change pos">+11.9%</span></span>
+    <span class="score-badge">+4</span>
+  </div>
+  <div class="reasoning">
+    News: Surged after Estée Lauder and Spanish beauty group Puig terminated merger discussions Thursday evening;
+    Estée Lauder pivots back to its standalone Beauty Reimagined turnaround. Last earnings beat by 40% on EPS.
+    Fundamentals: Market cap ~$28.6B, gross margin 74.7%, restructuring plan to cut up to 7,000 jobs by FY26.
+    The market is rewarding the removal of merger overhang and dilution risk.
+  </div>
+</div>
+<div class="pick">
+  <div class="pick-head">
+    <span><span class="ticker">HPQ</span> <span class="company">HP Inc.</span></span>
+    <span class="price">~$36 <span class="change pos">+15%</span></span>
+    <span class="score-badge">+4</span>
+  </div>
+  <div class="reasoning">
+    News: Surged ~15% on Lenovo's blowout AI-PC and server numbers; HP's Q1 reported AI-PC momentum and mix ahead of
+    plan. Fundamentals: Q1 revenue $14.4B (+6.9%), Personal Systems leadership in AI PCs, manufacturing >30% shifted
+    out of China to mitigate tariffs. Sector tailwind from same Lenovo print that propelled Dell.
+  </div>
+</div>
+<div class="pick">
+  <div class="pick-head">
+    <span><span class="ticker">WDAY</span> <span class="company">Workday</span></span>
+    <span class="price">~$235 <span class="change pos">+5.2%</span></span>
+    <span class="score-badge">+4</span>
+  </div>
+  <div class="reasoning">
+    News: Reported strong Q1 results Thursday after the close — beat estimates and raised full-year margin guidance.
+    Co-founder Aneel Bhusri returned as CEO during the quarter, giving the market a credible execution story.
+    The combination of margin guide-up and founder-CEO return is the classic SaaS re-rating catalyst.
+  </div>
+</div>
+
+      <!-- Each pick is a <div class="pick">…</div> — example:
+        <div class="pick">
+          <div class="pick-head">
+            <span><span class="ticker">NVDA</span> <span class="company">NVIDIA Corp</span></span>
+            <span class="price">$XXX.XX <span class="change pos">+X.X%</span></span>
+            <span class="score-badge">+6</span>
+          </div>
+          <div class="reasoning">News: …  Fundamentals: …  Momentum: …</div>
+        </div>
+      -->
+
+      <h3 class="subsection">India</h3>
+      
+<div class="pick">
+  <div class="pick-head">
+    <span><span class="ticker">AXISBANK</span> <span class="company">Axis Bank</span></span>
+    <span class="price">₹1,263.10 <span class="change pos">+2.7%</span></span>
+    <span class="score-badge">+5</span>
+  </div>
+  <div class="reasoning">
+    News: Top Sensex gainer Friday (+2.68%) as banking led a rupee-driven rally; INR strengthened against USD.
+    Investor meet at Macquarie Asia Conference May 20 reinforced visibility. Fundamentals: P/E 15.94 (cheap for a
+    private bank with this scale), Q4 FY26 EPS ₹24.33, net income ₹26,385 Cr, total assets ₹19.46 lakh crore.
+    Nomura highlighted Axis as a preferred FII pick for earnings visibility. Momentum: trading well off the
+    ₹1,418 52w high but above the ₹1,042 low — base-building phase resolving up.
+  </div>
+</div>
+<div class="pick">
+  <div class="pick-head">
+    <span><span class="ticker">ICICIBANK</span> <span class="company">ICICI Bank</span></span>
+    <span class="price">₹—  <span class="change pos">+1.96%</span></span>
+    <span class="score-badge">+4</span>
+  </div>
+  <div class="reasoning">
+    News: Joined Axis in leading the private-bank rally on Friday. Foreign outflows from Indian financials
+    have already exceeded the entire 2025 calendar year tally, suggesting positioning is washed out. ICICI Securities
+    forecasts 15% earnings growth for large private banks. Fundamentals: large-bank franchise with steady NIMs and
+    one of the cleanest asset books in the Indian system — the high-quality private-bank trade Nomura flagged.
+  </div>
+</div>
+<div class="pick">
+  <div class="pick-head">
+    <span><span class="ticker">HAL</span> <span class="company">Hindustan Aeronautics</span> <span class="geo-tag">🌐 Geopolitical</span></span>
+    <span class="price">₹4,368.40 <span class="change pos">+0.0%</span></span>
+    <span class="score-badge">+4</span>
+  </div>
+  <div class="reasoning">
+    Geopolitical: Active US-Iran war + India-Pakistan tensions (post-Operation Sindoor anniversary in May) keep
+    defense procurement in the headlines; DAC approvals at all-time highs in FY26. News: ₹48,000 crore Tejas Mk-1A
+    order book + LUH programme adding ₹12,000 cr. Jefferies maintains Buy with ₹6,300 target, Elara upgraded to Buy
+    with ₹5,350 target. Fundamentals: FY25 revenue ₹309.81B, earnings ₹83.64B (+9.75%), MC ₹2.98 lakh crore. Risk:
+    stock is 15% off 52-week high — Nuvama prefers BEL/Data Patterns/Solar Industries over HAL on valuation.
+  </div>
+</div>
+<div class="pick">
+  <div class="pick-head">
+    <span><span class="ticker">RELIANCE</span> <span class="company">Reliance Industries</span> <span class="geo-tag">🌐 Geopolitical</span></span>
+    <span class="price">₹1,359.70 <span class="change pos">flat</span></span>
+    <span class="score-badge">+3</span>
+  </div>
+  <div class="reasoning">
+    Geopolitical: With Brent at $103+ and Hormuz still constrained, refining cracks have widened — Jamnagar's complexity
+    captures the spread. Reliance Power's parent gets a secondary signal from the May 22 announcement of a ₹9,000 cr
+    QIP. News: Step-down subsidiary actions during the week were minor. Fundamentals: P/E ~23 (consensus) vs P/B 2.04,
+    EPS ₹59.69, MC ₹18.33 trillion. ROE 8.91% over 3 years remains modest. Cross-currents: refining benefits but
+    petrochemical input costs squeezed by crude — write-up notes the mixed exposure.
+  </div>
+</div>
+<div class="pick">
+  <div class="pick-head">
+    <span><span class="ticker">RAMCOSYS</span> <span class="company">Ramco Systems</span></span>
+    <span class="price">₹469.90 <span class="change pos">+20.0%</span></span>
+    <span class="score-badge">+4</span>
+  </div>
+  <div class="reasoning">
+    News: Hit upper circuit (+20%) on Friday after Q4 FY26 results were announced. Small/mid-cap software re-rates
+    sharply on any earnings improvement after the SaaS sector's 2025 derating. Fundamentals: limited near-term
+    visibility for retail investors at this market cap; data scarce. Note: upper-circuit moves can persist a few
+    sessions but are momentum-driven, not fundamentally re-rated.
+  </div>
+</div>
+<div class="pick">
+  <div class="pick-head">
+    <span><span class="ticker">GRASIM</span> <span class="company">Grasim Industries</span></span>
+    <span class="price">₹— <span class="change pos">+6.3%</span></span>
+    <span class="score-badge">+3</span>
+  </div>
+  <div class="reasoning">
+    News: Top Nifty gainer +6.3% on May 21 — momentum continued into Friday's session. Aditya Birla flagship
+    benefiting from paints expansion (Birla Opus) and VSF demand. Sector: cement-and-chemicals diversification
+    works in current macro mix. Watch for confirmation if the gain extends beyond a single-session pop.
+  </div>
+</div>
+
+    </div>
+
+    <div class="pred-column fall">
+      <div class="col-header">▼ Likely to fall today</div>
+
+      <h3 class="subsection">United States</h3>
+      
+<div class="pick">
+  <div class="pick-head">
+    <span><span class="ticker">NVDA</span> <span class="company">NVIDIA</span></span>
+    <span class="price">$215.33 <span class="change neg">-1.9%</span></span>
+    <span class="score-badge">-3</span>
+  </div>
+  <div class="reasoning">
+    News: Friday's biggest Dow drag (-1.86%); post-earnings reaction continues despite an $80B buyback and 25x
+    dividend hike announced over the weekend, suggesting the bar set by the report was very high. Profit-taking
+    on the AI leader has spread to most active by volume. Fundamentals: P/E 32.8, EPS $6.56, MC $5.22T — quite
+    literally ~50% of S&P performance weight per Navellier. Forward EPS guide $1.67-$2.22 range.
+    Risk: SentimenTrader flagged 8 Hindenburg Omen warnings on the Nasdaq in 3 weeks — historically associated
+    with -24% annualized returns. Geopolitical: US-China chip-export tension still simmering.
+  </div>
+</div>
+<div class="pick">
+  <div class="pick-head">
+    <span><span class="ticker">FUTU</span> <span class="company">Futu Holdings</span></span>
+    <span class="price">$89.76 <span class="change neg">-27.5%</span></span>
+    <span class="score-badge">-7</span>
+  </div>
+  <div class="reasoning">
+    News: Worst major loser Friday (-27.5%) — China-focused online brokerage hit by regulatory or earnings
+    catalyst (data sparse in snippets). Drops of this magnitude rarely fully reverse the next session;
+    momentum typically continues lower for at least one more day as forced selling and stop-outs play out.
+  </div>
+</div>
+<div class="pick">
+  <div class="pick-head">
+    <span><span class="ticker">GKOS</span> <span class="company">Glaukos</span></span>
+    <span class="price">$120.23 <span class="change neg">-13.5%</span></span>
+    <span class="score-badge">-4</span>
+  </div>
+  <div class="reasoning">
+    News: -13.5% Friday — ophthalmic medical device maker. Single-session drops of this magnitude in mid-cap
+    medtech are almost always tied to trial data, regulatory news, or guidance — with no positive catalyst to
+    counter, the technical damage takes time to repair.
+  </div>
+</div>
+<div class="pick">
+  <div class="pick-head">
+    <span><span class="ticker">SMMT</span> <span class="company">Summit Therapeutics</span></span>
+    <span class="price">~$13 <span class="change neg">heavy</span></span>
+    <span class="score-badge">-4</span>
+  </div>
+  <div class="reasoning">
+    News: Fell on Friday after Merck/Kelun-Biotech's competing PD-1/VEGF readout (ivonescimab is Summit's
+    core pipeline asset). Compounds Summit's earlier 23% drop a few weeks ago when HARMONi-3 update disappointed.
+    Fundamentals: pre-revenue, P/E n/a, cash burn concerns intensify as competitive landscape darkens around
+    ivonescimab's path in EGFR-mutated NSCLC.
+  </div>
+</div>
+
+
+      <h3 class="subsection">India</h3>
+      
+<div class="pick">
+  <div class="pick-head">
+    <span><span class="ticker">SUNPHARMA</span> <span class="company">Sun Pharmaceutical</span></span>
+    <span class="price">₹1,669.20 <span class="change neg">-2.7%</span></span>
+    <span class="score-badge">-3</span>
+  </div>
+  <div class="reasoning">
+    News: Worst Sensex performer Friday (-2.71%). Indian pharma faces dual pressure: US generic price competition
+    is intensifying, and Merck/Kelun-Biotech's positive lung-cancer data raises the bar in oncology where Indian
+    pharma is increasingly exposed via licensing. Fundamentals: P/E 38.19, EPS ₹43.70, P/B 5.15, MC ₹4.0 lakh crore.
+    Premium valuation gives no cushion for a defensive sector taking macro hits.
+  </div>
+</div>
+<div class="pick">
+  <div class="pick-head">
+    <span><span class="ticker">INDIGO</span> <span class="company">InterGlobe Aviation</span> <span class="geo-tag">🌐 Geopolitical</span></span>
+    <span class="price">₹4,230.30 <span class="change neg">-1.1%</span></span>
+    <span class="score-badge">-4</span>
+  </div>
+  <div class="reasoning">
+    Geopolitical: The classic geopolitical victim — fuel is ~30% of opex and Brent above $103/bbl directly compresses
+    margins. Earlier flight cancellations to Tbilisi/Almaty/Baku/Tashkent due to Iran tensions show ongoing route
+    disruption. News: Q4 results due May 27 — investor expectations are guarded given the fuel backdrop. Fundamentals:
+    Down 30%+ from 52w high of ₹6,232, MC ₹1.67 lakh crore, last Q net income ₹549.8 cr (-77% YoY). Thin LCC margins
+    amplify the hit; INR move on Friday helped marginally but cannot offset a sustained crude spike.
+  </div>
+</div>
+<div class="pick">
+  <div class="pick-head">
+    <span><span class="ticker">ITC</span> <span class="company">ITC Ltd</span></span>
+    <span class="price">₹— <span class="change neg">-2.0%</span></span>
+    <span class="score-badge">-3</span>
+  </div>
+  <div class="reasoning">
+    News: Second-worst Sensex Friday (-1.96%). FMCG-and-cigarettes conglomerate facing rotation out of defensives
+    into rate-sensitive/cyclical names as Indian banking led the day. No company-specific bad news, but the relative
+    underperformance with the broader index green is a bearish near-term signal.
+  </div>
+</div>
+<div class="pick">
+  <div class="pick-head">
+    <span><span class="ticker">POWERGRID</span> <span class="company">Power Grid Corp</span></span>
+    <span class="price">₹— <span class="change neg">-1.8%</span></span>
+    <span class="score-badge">-3</span>
+  </div>
+  <div class="reasoning">
+    News: -1.80% Friday. Bond-proxy utility hit by the same rotation out of defensives. India 10Y yields have
+    pushed higher recently and the relative-value case for high-dividend utilities weakens at the margin. Carries
+    no company-specific catalyst.
+  </div>
+</div>
+<div class="pick">
+  <div class="pick-head">
+    <span><span class="ticker">INFY</span> <span class="company">Infosys</span></span>
+    <span class="price">₹— <span class="change neg">-1.5%</span></span>
+    <span class="score-badge">-3</span>
+  </div>
+  <div class="reasoning">
+    News: Top Nifty loser May 21 (-1.5%), continued weakness into Friday. Indian IT facing weak guidance cycle as US
+    enterprise spend tilts toward AI infrastructure (favoring Dell/HP/Lenovo) rather than traditional Indian-led
+    services outsourcing. Q3 weakness flagged by multiple brokers.
+  </div>
+</div>
+
+    </div>
+  </div>
+
+  <!-- Optional on-the-radar block -->
+  
+<div class="geo-card" style="margin-top: 16px; border-left-color: var(--amber);">
+  <h3 class="geo-theme" style="color: var(--amber);">On the radar</h3>
+  <p class="geo-context">
+    Names with mixed signals worth watching but not strong-conviction calls.
+  </p>
+  <ul style="margin: 0; padding-left: 20px; font-size: 13.5px; color: var(--text-dim);">
+    <li><strong>Salesforce (CRM)</strong> +2.23% Friday — second-best Dow gainer alongside Merck. No major news but watch for Dreamforce '26 prep and AI Agentforce updates.</li>
+    <li><strong>Cisco (CSCO)</strong> +2.01% — riding the AI-networking re-rate tied to the Dell/HP/Lenovo move.</li>
+    <li><strong>Qualcomm (QCOM)</strong> +11% on the week after Q2 — semis rally has stretched but momentum still positive.</li>
+    <li><strong>Bharat Electronics (BEL.NS)</strong> — Nuvama prefers BEL over HAL/BDL on cleaner book and execution; near 52w high. Geopolitical theme intact but P/E ~45 leaves little room for disappointment.</li>
+    <li><strong>Mazagon Dock (MAZDOCK.NS)</strong> — shipbuilder + naval programs. India naval modernization play; pure execution story.</li>
+    <li><strong>Gold (₹/oz proxies)</strong> — gold pulled back to $4,508 (-0.76%) Friday on US-Iran progress. Headline risk both ways into next week.</li>
+    <li><strong>Bitcoin</strong> — $75,880 (-2.26%) — risk-off bid evaporating with Iran ceasefire optimism.</li>
+  </ul>
+</div>
+
+
+  <!-- ============ GEOPOLITICAL IMPACT ============ -->
+  <h2 class="section">Geopolitical impact</h2>
+  <div class="geo-grid">
+    
+<article class="geo-card">
+  <h3 class="geo-theme">2026 Iran war — ceasefire talks vs Hormuz uranium standoff</h3>
+  <p class="geo-context">
+    The conflict that began February 28 remains the single biggest market driver. Friday saw Brent push back above
+    $103/bbl after Iran's Supreme Leader ordered enriched-uranium reserves to remain inside Iran — Tehran is
+    simultaneously working with Oman on a permanent toll system for Strait of Hormuz transit, which Trump rejected.
+    Secretary of State Rubio cited "slight progress" and Pakistani mediators are heading to Tehran. Brent still
+    closed down 4-6% for the week on net negotiation optimism, but the gap between "deal close" headlines and the
+    underlying uranium/toll friction means every weekend brings binary headline risk on Monday's open.
+  </p>
+  <div class="geo-split">
+    <div class="geo-side winners">
+      <div class="geo-label">▲ Beneficiaries</div>
+      <ul>
+        <li><span class="geo-ticker">XOM</span> · ExxonMobil (US) — refining margins widen on the Brent-WTI spread averaging $12/bbl through March; Venezuela talks an upside option.</li>
+        <li><span class="geo-ticker">CVX</span> · Chevron (US) — direct upstream beneficiary at $100+ Brent; clean balance sheet.</li>
+        <li><span class="geo-ticker">LMT</span> · Lockheed Martin (US) — Project Freedom Hormuz escort + $879M Navy munitions order; sustained demand from US Naval Blockade of Iran.</li>
+        <li><span class="geo-ticker">RTX</span> · RTX Corp (US) — Patriot/PAC-3 demand from Gulf allies under sustained missile/drone threat.</li>
+        <li><span class="geo-ticker">HAL</span> · Hindustan Aeronautics (IN) — India accelerating indigenous defense procurement; Tejas Mk-1A deliveries imminent.</li>
+        <li><span class="geo-ticker">BEL</span> · Bharat Electronics (IN) — ₹75,000 cr order book in radars/EW directly relevant to current threat profile.</li>
+        <li><span class="geo-ticker">BDL</span> · Bharat Dynamics (IN) — sole Indian missile manufacturer; Akash/MRSAM directly relevant.</li>
+        <li><span class="geo-ticker">SOLARINDS</span> · Solar Industries (IN) — explosives + ammo; brokerage top pick alongside HAL.</li>
+      </ul>
+    </div>
+    <div class="geo-side losers">
+      <div class="geo-label">▼ Victims</div>
+      <ul>
+        <li><span class="geo-ticker">DAL</span> / <span class="geo-ticker">UAL</span> · US airlines — jet fuel ~25-30% of opex; sustained $100+ Brent compresses margins.</li>
+        <li><span class="geo-ticker">INDIGO</span> · InterGlobe Aviation (IN) — fuel + USD-denominated lease costs; classic dual hit.</li>
+        <li><span class="geo-ticker">SPICEJET</span> · SpiceJet (IN) — thinner margins than IndiGo; harder hit per barrel of Brent.</li>
+        <li><span class="geo-ticker">HPCL</span> / <span class="geo-ticker">BPCL</span> · India OMCs — fuel price freeze under-recovery widens at this Brent level.</li>
+        <li>Asian importers of Iranian crude — supply gap forces costlier replacement barrels.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="geo-sources">
+    <a href="https://en.wikipedia.org/wiki/2026_Iran_war_ceasefire" target="_blank" rel="noopener">Wikipedia: 2026 Iran war ceasefire</a>
+    <a href="https://tradingeconomics.com/commodity/brent-crude-oil" target="_blank" rel="noopener">TradingEconomics Brent</a>
+    <a href="https://www.eia.gov/outlooks/steo/" target="_blank" rel="noopener">EIA STEO</a>
+    <a href="https://www.cnbc.com/2026/05/12/oil-prices-today-brent-wti-trump-iran-war-hormuz.html" target="_blank" rel="noopener">CNBC oil update</a>
+  </div>
+</article>
+
+<article class="geo-card">
+  <h3 class="geo-theme">UAE leaves OPEC May 1 — spare capacity halved</h3>
+  <p class="geo-context">
+    Often missed in the Iran headlines: the UAE departed OPEC effective May 1, 2026, and the EIA now expects OPEC's
+    spare capacity to average just 2.5 million b/d in 2027 versus a previous 3.8 million b/d forecast. With Hormuz
+    still partially constrained, this structurally reduces the buffer that could absorb any new shock — bullish for
+    oil pricing into 2027 even if a Hormuz deal eventually materializes.
+  </p>
+  <div class="geo-split">
+    <div class="geo-side winners">
+      <div class="geo-label">▲ Beneficiaries</div>
+      <ul>
+        <li><span class="geo-ticker">XOM</span> · <span class="geo-ticker">CVX</span> — structurally higher floor on Brent.</li>
+        <li><span class="geo-ticker">SLB</span> · oilfield services — capex cycle extends.</li>
+        <li><span class="geo-ticker">ONGC</span> · ONGC (IN) — upstream India producer benefits from sustained $90+ realizations.</li>
+        <li><span class="geo-ticker">OIL</span> · Oil India — same upstream logic, more leveraged.</li>
+      </ul>
+    </div>
+    <div class="geo-side losers">
+      <div class="geo-label">▼ Victims</div>
+      <ul>
+        <li>Global airlines and freight as fuel costs remain elevated for longer.</li>
+        <li><span class="geo-ticker">RELIANCE</span> · petrochemical input costs squeezed (refining offsets, net mixed).</li>
+        <li>India's CAD widens; INR remains under pressure even after Friday's bounce.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="geo-sources">
+    <a href="https://www.eia.gov/outlooks/steo/" target="_blank" rel="noopener">EIA Short-Term Energy Outlook (May)</a>
+  </div>
+</article>
+
+<article class="geo-card">
+  <h3 class="geo-theme">AI infrastructure capex cycle — winners broaden beyond Nvidia</h3>
+  <p class="geo-context">
+    Lenovo's Friday FY26 Q4 print (revenue +27% YoY, AI revenue +84%, AI = 38% of total sales) was the catalyst that
+    re-rated the broader AI-server complex — Dell +16.8%, HP +15%. Combined with Nvidia's $80B buyback announced
+    over the weekend, the message is that hyperscaler capex on AI infrastructure is now structural, not cyclical.
+    Mega-IPOs in AI are projected to push big-AI stocks toward ~50% of US market cap — a concentration not seen
+    since railroads in 1880 (per Bank of America). Year-to-date US ETF inflows hit a record $852B.
+  </p>
+  <div class="geo-split">
+    <div class="geo-side winners">
+      <div class="geo-label">▲ Beneficiaries</div>
+      <ul>
+        <li><span class="geo-ticker">DELL</span> · top of the order book at $18.4B AI-server backlog.</li>
+        <li><span class="geo-ticker">HPQ</span> · AI-PC mix achieved one quarter early per FY26 commentary.</li>
+        <li><span class="geo-ticker">SMCI</span> · Supermicro — IDC has it #2 server vendor globally after Dell.</li>
+        <li><span class="geo-ticker">NVDA</span> · still the underlying GPU bottleneck.</li>
+        <li><span class="geo-ticker">PERSISTENT</span> · <span class="geo-ticker">LTIM</span> — Indian IT services that have leaned into AI/GenAI engagements (vs Infosys which is on the losing side).</li>
+      </ul>
+    </div>
+    <div class="geo-side losers">
+      <div class="geo-label">▼ Victims</div>
+      <ul>
+        <li><span class="geo-ticker">INFY</span> · Infosys — traditional services outsourcing losing share to AI-infra spend.</li>
+        <li><span class="geo-ticker">HCLTECH</span> · HCL Technologies — same theme.</li>
+        <li><span class="geo-ticker">WIPRO</span> · Wipro — least leveraged to the GenAI shift among Indian large-caps.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="geo-sources">
+    <a href="https://www.bloomberg.com/news/articles/2026-05-22/lenovo-shares-surge-13-after-earnings-show-ai-driven-growth" target="_blank" rel="noopener">Bloomberg: Lenovo earnings</a>
+    <a href="https://seekingalpha.com/news/4596344-dell-hp-surge-after-strong-results-from-lenovo-amid-ai-enthusiasm" target="_blank" rel="noopener">Seeking Alpha: Dell/HP surge</a>
+  </div>
+</article>
+
+<article class="geo-card">
+  <h3 class="geo-theme">Kevin Warsh sworn in as Fed Chair on Friday</h3>
+  <p class="geo-context">
+    Kevin Warsh took the oath as Federal Reserve Chairman on Friday May 22 at a White House ceremony, inheriting an
+    inflation problem fueled by the oil shock. Markets read his initial appointment as a sign of policy continuity
+    rather than aggressive easing — bond yields stabilized after recent ascent. The 10Y Treasury hit its highest in
+    a year earlier in the week before Friday's pause. Warsh's first FOMC will be closely watched for signals on whether
+    the Fed sees the Iran-driven oil spike as transitory or sticky.
+  </p>
+  <div class="geo-split">
+    <div class="geo-side winners">
+      <div class="geo-label">▲ Beneficiaries</div>
+      <ul>
+        <li><span class="geo-ticker">IWM</span> · Russell 2000 — rate-sensitive small caps led Friday on rate stability.</li>
+        <li>US regional banks — yield curve steepening helps NIMs.</li>
+      </ul>
+    </div>
+    <div class="geo-side losers">
+      <div class="geo-label">▼ Victims</div>
+      <ul>
+        <li>Long-duration tech if Warsh signals hawkish — yet markets so far reading him as continuity.</li>
+        <li>Emerging-market currencies if dollar stays bid on rate differentials.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="geo-sources">
+    <a href="https://www.schwab.com/learn/story/stock-market-update-open" target="_blank" rel="noopener">Schwab Market Update</a>
+  </div>
+</article>
+
+    <!-- Each card:
+      <article class="geo-card">
+        <h3 class="geo-theme">Red Sea shipping disruption escalates</h3>
+        <p class="geo-context">Paraphrased one-paragraph context in your own words explaining what happened today and why it matters for markets.</p>
+        <div class="geo-split">
+          <div class="geo-side winners">
+            <div class="geo-label">▲ Beneficiaries</div>
+            <ul>
+              <li><span class="geo-ticker">XOM</span> — refining margins benefit from crude spike</li>
+              <li><span class="geo-ticker">STNG</span> — tanker rates surge on Cape rerouting</li>
+            </ul>
+          </div>
+          <div class="geo-side losers">
+            <div class="geo-label">▼ Victims</div>
+            <ul>
+              <li><span class="geo-ticker">DAL</span> — jet fuel cost rise pressures margins</li>
+              <li><span class="geo-ticker">INDIGO.NS</span> — fuel + INR weakness double hit</li>
+            </ul>
+          </div>
+        </div>
+        <div class="geo-sources">
+          <a href="https://reuters.com/…" target="_blank" rel="noopener">Reuters</a>
+          <a href="https://bloomberg.com/…" target="_blank" rel="noopener">Bloomberg</a>
+        </div>
+      </article>
+    -->
+  </div>
+
+  <!-- ============ US NEWS ============ -->
+  <h2 class="section">US market news</h2>
+  <div class="news-grid">
+    
+<article class="news-card">
+  <h3 class="news-head">Wall Street notches an 8th winning week as records keep flowing</h3>
+  <div class="news-meta">
+    <span class="ticker-chip">SPX</span><span class="ticker-chip">DJI</span><span class="ticker-chip">IXIC</span>
+    <span class="catalyst-chip pos">Macro</span>
+    <span>Source: TheStreet · WashingtonPost</span>
+  </div>
+  <p class="summary">
+    The S&amp;P 500 added 0.37% to 7,473.47, the Dow rose 294 points to a record 50,579.70, and the Nasdaq gained 0.19%
+    to 26,343.97 on Friday. Small caps led: Russell 2000 +0.84% to 2,867.40, helped by Treasury yields moderating
+    from recent highs. The S&amp;P's 8-week winning streak is the longest since 2023. Note: US markets are closed
+    Monday May 25 for Memorial Day.
+  </p>
+  <a class="source" href="https://www.thestreet.com/stock-market-today/stock-market-today-dow-jones-sp-500-nasdaq-updates-may-22-2026" target="_blank" rel="noopener">Read original →</a>
+</article>
+
+<article class="news-card">
+  <h3 class="news-head">Merck-partner cancer combo crushes endpoint, Keytruda franchise defended</h3>
+  <div class="news-meta">
+    <span class="ticker-chip">MRK</span><span class="ticker-chip">SMMT</span>
+    <span class="catalyst-chip pos">Clinical trial</span>
+    <span>Source: Investrade</span>
+  </div>
+  <p class="summary">
+    Merck and Chinese partner Sichuan Kelun-Biotech said their experimental cancer treatment, paired with Keytruda,
+    cut the risk of lung-cancer progression or death by about 65% in a late-stage trial. The readout matters because
+    competitor Summit Therapeutics has been positioning ivonescimab as a Keytruda challenger; Merck's combo strategy
+    blunts that threat. Summit shares fell on the news; Merck jumped 5.6% to lead Dow gainers.
+  </p>
+  <a class="source" href="https://investrade.com/market-review-may-22-2026/" target="_blank" rel="noopener">Read original →</a>
+</article>
+
+<article class="news-card">
+  <h3 class="news-head">Lenovo's blowout quarter re-rates the entire AI-server complex</h3>
+  <div class="news-meta">
+    <span class="ticker-chip">DELL</span><span class="ticker-chip">HPQ</span><span class="ticker-chip">SMCI</span>
+    <span class="catalyst-chip pos">Sector earnings</span>
+    <span>Source: Bloomberg · Seeking Alpha</span>
+  </div>
+  <p class="summary">
+    Lenovo reported FY26 Q4 revenue of $21.6B (+27% YoY) and AI-related revenue up 84% — AI is now 38% of group
+    sales. Dell jumped 16.8% to a record near $295, HP added ~15%, and Lenovo's own ADR hit a 26-year high in Hong
+    Kong trading. The print confirmed that enterprise AI capex is broadening beyond Nvidia-only beneficiaries.
+  </p>
+  <a class="source" href="https://www.bloomberg.com/news/articles/2026-05-22/lenovo-shares-surge-13-after-earnings-show-ai-driven-growth" target="_blank" rel="noopener">Read original →</a>
+</article>
+
+<article class="news-card">
+  <h3 class="news-head">Estée Lauder pops 11.9% as Puig merger talks die</h3>
+  <div class="news-meta">
+    <span class="ticker-chip">EL</span>
+    <span class="catalyst-chip pos">M&amp;A — deal off</span>
+    <span>Source: CNBC · BusinessWire</span>
+  </div>
+  <p class="summary">
+    Estée Lauder and Spanish beauty group Puig terminated discussions over a combination that BofA had estimated
+    would need ~$5.9B in financing. Markets cheered the removal of dilution risk and the recommitment to the
+    Beauty Reimagined turnaround under CEO Stéphane de La Faverie. Puig shares fell ~14% on the same news.
+  </p>
+  <a class="source" href="https://www.cnbc.com/2026/05/22/estee-lauder-puig-merger-talks-end.html" target="_blank" rel="noopener">Read original →</a>
+</article>
+
+<article class="news-card">
+  <h3 class="news-head">Workday beats and raises; founder-CEO is back</h3>
+  <div class="news-meta">
+    <span class="ticker-chip">WDAY</span>
+    <span class="catalyst-chip pos">Earnings beat</span>
+    <span>Source: CNBC</span>
+  </div>
+  <p class="summary">
+    Workday delivered better-than-expected Q1 results and lifted its full-year margin guidance after the close
+    Thursday, sending shares up as much as 11% after hours. Co-founder Aneel Bhusri returned as CEO during the
+    quarter — the kind of leadership reset that typically anchors a SaaS re-rating cycle.
+  </p>
+  <a class="source" href="https://www.cnbc.com/2026/05/21/stock-market-today-live-updates.html" target="_blank" rel="noopener">Read original →</a>
+</article>
+
+<article class="news-card">
+  <h3 class="news-head">Kevin Warsh sworn in at the Fed as oil-driven inflation looms</h3>
+  <div class="news-meta">
+    <span class="ticker-chip">SPX</span>
+    <span class="catalyst-chip neu">Policy</span>
+    <span>Source: Schwab</span>
+  </div>
+  <p class="summary">
+    The new Federal Reserve Chairman took the oath of office at the White House on Friday. With Brent above $100 and
+    the Strait of Hormuz still partially constrained, Warsh faces an inflation problem inherited from the war shock.
+    The initial market read is policy continuity — small caps led, suggesting yields can stabilize from here.
+  </p>
+  <a class="source" href="https://www.schwab.com/learn/story/stock-market-update-open" target="_blank" rel="noopener">Read original →</a>
+</article>
+
+<article class="news-card">
+  <h3 class="news-head">Nvidia announces $80B buyback and 25x dividend hike post-earnings</h3>
+  <div class="news-meta">
+    <span class="ticker-chip">NVDA</span>
+    <span class="catalyst-chip pos">Capital return</span>
+    <span>Source: TipRanks</span>
+  </div>
+  <p class="summary">
+    Even as the stock dropped 1.86% Friday post-earnings, Nvidia disclosed an $80B repurchase authorization and a
+    25x dividend hike over the weekend. Multiple analysts including a new street-high $500 PT have come out
+    bullish. FY26 revenue $215.94B (+65%), earnings $120.07B (+65%). Q4 EPS $1.76, FY $5.13 GAAP.
+    Concentration risk: NVDA is reportedly ~50% of the weight of S&amp;P's recent performance.
+  </p>
+  <a class="source" href="https://www.cnn.com/markets/stocks/NVDA" target="_blank" rel="noopener">Read original →</a>
+</article>
+
+<article class="news-card">
+  <h3 class="news-head">IMAX in early-stage sale process; PTON joins S&amp;P SmallCap 600</h3>
+  <div class="news-meta">
+    <span class="ticker-chip">IMAX</span><span class="ticker-chip">PTON</span>
+    <span class="catalyst-chip pos">M&amp;A / Index</span>
+    <span>Source: WSJ via Investrade</span>
+  </div>
+  <p class="summary">
+    Per a WSJ report, IMAX has approached other entertainment companies as potential buyers in an early-stage sale
+    process. Peloton (PTON) will join the S&amp;P SmallCap 600 effective May 27, replacing NVRI — typically worth a
+    one-time index inclusion bid as ETFs rebalance.
+  </p>
+  <a class="source" href="https://investrade.com/market-review-may-22-2026/" target="_blank" rel="noopener">Read original →</a>
+</article>
+
+    <!-- Each card:
+      <article class="news-card">
+        <h3 class="news-head">Paraphrased headline in your own words</h3>
+        <div class="news-meta">
+          <span class="ticker-chip">AAPL</span>
+          <span class="catalyst-chip pos">Earnings beat</span>
+          <span>Source: Reuters</span>
+        </div>
+        <p class="summary">2-3 sentence summary, fully paraphrased.</p>
+        <a class="source" href="https://…" target="_blank" rel="noopener">Read original →</a>
+      </article>
+    -->
+  </div>
+
+  <!-- ============ INDIA NEWS ============ -->
+  <h2 class="section">India market news</h2>
+  <div class="news-grid">
+    
+<article class="news-card">
+  <h3 class="news-head">Sensex +232, Nifty back to 23,719 as private banks lead INR-driven rally</h3>
+  <div class="news-meta">
+    <span class="ticker-chip">SENSEX</span><span class="ticker-chip">NIFTY</span>
+    <span class="catalyst-chip pos">Macro</span>
+    <span>Source: Business Standard · TradingEconomics</span>
+  </div>
+  <p class="summary">
+    The BSE Sensex closed up 231.99 (+0.31%) at 75,415.35, with the Nifty 50 adding 64.60 to 23,719.30. INR
+    strengthened against USD and that lifted financials: Axis Bank +2.68%, ICICI Bank +1.96%, HDFC Bank +1%.
+    Foreign investors stayed net sellers (₹4,440 Cr) but domestic institutions absorbed the supply (₹6,003 Cr).
+  </p>
+  <a class="source" href="https://www.business-standard.com/amp/markets/news/stock-market-live-may-22-nse-bse-sensex-today-nifty-gift-nifty-us-iran-conflict-q4-results-share-market-today-126052200096_1.html" target="_blank" rel="noopener">Read original →</a>
+</article>
+
+<article class="news-card">
+  <h3 class="news-head">Sun Pharma worst Sensex performer at -2.71%</h3>
+  <div class="news-meta">
+    <span class="ticker-chip">SUNPHARMA</span>
+    <span class="catalyst-chip neg">Sector pressure</span>
+    <span>Source: TradingEconomics</span>
+  </div>
+  <p class="summary">
+    Sun Pharma was the day's biggest Sensex drag, down 2.71% to ₹1,669.20. The selling came against a positive
+    market backdrop, suggesting sector-specific concerns. Indian pharma is dealing with stiffer US generic price
+    competition and a global landscape shift after Merck/Kelun-Biotech's positive lung-cancer data raised the
+    bar in oncology.
+  </p>
+  <a class="source" href="https://tradingeconomics.com/india/stock-market" target="_blank" rel="noopener">Read original →</a>
+</article>
+
+<article class="news-card">
+  <h3 class="news-head">Ramco Systems hits 20% upper circuit on Q4 results</h3>
+  <div class="news-meta">
+    <span class="ticker-chip">RAMCOSYS</span>
+    <span class="catalyst-chip pos">Earnings</span>
+    <span>Source: Business Standard</span>
+  </div>
+  <p class="summary">
+    Ramco Systems hit a 20% upper circuit at ₹469.90 after announcing Q4 FY26 results. SaaS and small-cap software
+    names have been showing sharp re-ratings on any earnings improvement; SPARC, OCCL and Laxmi Dental Care also
+    hit upper circuits.
+  </p>
+  <a class="source" href="https://www.business-standard.com/amp/markets/news/stock-market-live-may-22-nse-bse-sensex-today-nifty-gift-nifty-us-iran-conflict-q4-results-share-market-today-126052200096_1.html" target="_blank" rel="noopener">Read original →</a>
+</article>
+
+<article class="news-card">
+  <h3 class="news-head">Reliance Power approves ₹9,000 cr QIP fundraise</h3>
+  <div class="news-meta">
+    <span class="ticker-chip">RPOWER</span>
+    <span class="catalyst-chip neu">Capital raise</span>
+    <span>Source: Trendlyne</span>
+  </div>
+  <p class="summary">
+    Reliance Power's board approved a ₹9,000 crore fundraise through a QIP or other modes on Friday — a major
+    balance-sheet event for the Anil Ambani-led entity. Dilution risk balanced against debt-reduction potential;
+    expect price reaction Monday to depend on QIP pricing details.
+  </p>
+  <a class="source" href="https://trendlyne.com/markets-today/" target="_blank" rel="noopener">Read original →</a>
+</article>
+
+<article class="news-card">
+  <h3 class="news-head">Info Edge Q4 revenue up 15.9% YoY on recruitment strength</h3>
+  <div class="news-meta">
+    <span class="ticker-chip">NAUKRI</span>
+    <span class="catalyst-chip pos">Earnings</span>
+    <span>Source: Trendlyne</span>
+  </div>
+  <p class="summary">
+    Info Edge reported Q4 revenue of ₹869 crore (+15.9% YoY), driven by recruitment solutions. The print signals
+    that Indian hiring remains resilient even as IT services budgets get reallocated — a positive cross-check for
+    the consumer-internet thesis.
+  </p>
+  <a class="source" href="https://trendlyne.com/markets-today/" target="_blank" rel="noopener">Read original →</a>
+</article>
+
+<article class="news-card">
+  <h3 class="news-head">VBL extends PepsiCo India deal through 2049; restrictions removed</h3>
+  <div class="news-meta">
+    <span class="ticker-chip">VBL</span>
+    <span class="catalyst-chip pos">Deal extension</span>
+    <span>Source: Trendlyne</span>
+  </div>
+  <p class="summary">
+    Varun Beverages extended its PepsiCo India bottling pact until 2049, and the new agreement removes restrictions
+    on non-PepsiCo business — strategically significant as it lets VBL pursue its African expansion and product
+    diversification without conflict.
+  </p>
+  <a class="source" href="https://trendlyne.com/markets-today/" target="_blank" rel="noopener">Read original →</a>
+</article>
+
+<article class="news-card">
+  <h3 class="news-head">India defense complex stays in focus on DAC and procurement</h3>
+  <div class="news-meta">
+    <span class="ticker-chip">HAL</span><span class="ticker-chip">BEL</span><span class="ticker-chip">BDL</span><span class="ticker-chip">SOLARINDS</span>
+    <span class="catalyst-chip pos">Geopolitical</span>
+    <span>Source: Business Today · Univest</span>
+  </div>
+  <p class="summary">
+    With the US-Iran war active and post-Operation Sindoor anniversary momentum, Indian defense PSUs remain the
+    cleanest play on the procurement push. BEL's order book is at a record ₹75,000 crore; HAL holds the ₹48,000 cr
+    Tejas Mk-1A order; BDL is the sole Indian missile manufacturer for Akash, Astra and MRSAM. ICICI Securities'
+    top picks are HAL and Solar Industries.
+  </p>
+  <a class="source" href="https://www.businesstoday.in/markets/stocks/story/bel-hal-bdl-defence-stocks-experts-advice-a-year-after-operation-sindoor-530249-2026-05-07" target="_blank" rel="noopener">Read original →</a>
+</article>
+
+<article class="news-card">
+  <h3 class="news-head">IndiGo Q4 results due May 27 with oil overhang</h3>
+  <div class="news-meta">
+    <span class="ticker-chip">INDIGO</span>
+    <span class="catalyst-chip neg">Cost pressure</span>
+    <span>Source: Indmoney · Tradingview</span>
+  </div>
+  <p class="summary">
+    InterGlobe Aviation reports Q4 on May 27. The stock is at ₹4,230 versus a 52-week high of ₹6,232 — already
+    pricing in fuel pain. Brent above $100 and earlier flight cancellations to Tbilisi, Almaty, Baku and Tashkent
+    underline the Iran-war disruption to operations beyond just cost.
+  </p>
+  <a class="source" href="https://www.tradingview.com/symbols/NSE-INDIGO/" target="_blank" rel="noopener">Read original →</a>
+</article>
+
+  </div>
+
+  <!-- ============ FUNDAMENTALS APPENDIX ============ -->
+  <h2 class="section">Fundamentals appendix</h2>
+  <div class="table-wrap">
+    <table class="fundamentals" id="fundamentals-table">
+      <thead>
+        <tr>
+          <th data-col="ticker">Ticker</th>
+          <th data-col="company">Company</th>
+          <th data-col="market">Mkt</th>
+          <th data-col="price" data-numeric="true">Price</th>
+          <th data-col="change" data-numeric="true">Chg %</th>
+          <th data-col="mcap" data-numeric="true">Mkt Cap</th>
+          <th data-col="pe" data-numeric="true">P/E</th>
+          <th data-col="pb" data-numeric="true">P/B</th>
+          <th data-col="eps" data-numeric="true">EPS</th>
+          <th data-col="rev" data-numeric="true">Revenue</th>
+          <th data-col="ni" data-numeric="true">Net Inc.</th>
+          <th data-col="de" data-numeric="true">D/E</th>
+          <th data-col="margin" data-numeric="true">Margin</th>
+          <th data-col="roe" data-numeric="true">ROE</th>
+          <th data-col="52w" data-numeric="false">52W Range</th>
+          <th data-col="sector">Sector</th>
+        </tr>
+      </thead>
+      <tbody>
+        
+<tr><td class="ticker">DELL</td><td>Dell Technologies</td><td>US</td><td class="num">$294.89</td><td class="num">+16.8%</td><td class="num">$192B</td><td class="num">34.0</td><td class="num">—</td><td class="num">$8.68</td><td class="num">$113.5B</td><td class="num">$5.94B</td><td class="num">—</td><td class="num">5.2%</td><td class="num">—</td><td>$106–$298</td><td>Technology</td></tr>
+<tr><td class="ticker">NVDA</td><td>NVIDIA</td><td>US</td><td class="num">$215.33</td><td class="num">-1.9%</td><td class="num">$5.22T</td><td class="num">32.8</td><td class="num">—</td><td class="num">$6.56</td><td class="num">$215.9B</td><td class="num">$120.1B</td><td class="num">—</td><td class="num">~55%</td><td class="num">~80%</td><td>$129–$237</td><td>Semis</td></tr>
+<tr><td class="ticker">MRK</td><td>Merck &amp; Co.</td><td>US</td><td class="num">$111.38</td><td class="num">+5.6%</td><td class="num">$282B</td><td class="num">31.2</td><td class="num">—</td><td class="num">$3.57</td><td class="num">$65.0B</td><td class="num">~$18.3B</td><td class="num">~0.9</td><td class="num">~28%</td><td class="num">~30%</td><td>$83–$112</td><td>Pharma</td></tr>
+<tr><td class="ticker">HPQ</td><td>HP Inc.</td><td>US</td><td class="num">$36</td><td class="num">+15.0%</td><td class="num">$34B</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">$14.4B (Q1)</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td>—</td><td>Technology</td></tr>
+<tr><td class="ticker">EL</td><td>Estée Lauder</td><td>US</td><td class="num">~$80</td><td class="num">+11.9%</td><td class="num">$28.6B</td><td class="num">—</td><td class="num">—</td><td class="num">~$2.50</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">~5%</td><td class="num">—</td><td>—</td><td>Consumer</td></tr>
+<tr><td class="ticker">WDAY</td><td>Workday</td><td>US</td><td class="num">~$235</td><td class="num">+5.2%</td><td class="num">$60B</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td>—</td><td>Software</td></tr>
+<tr><td class="ticker">LMT</td><td>Lockheed Martin</td><td>US</td><td class="num">$533.24</td><td class="num">+2.0%</td><td class="num">$123B</td><td class="num">25.8</td><td class="num">—</td><td class="num">$20.62</td><td class="num">—</td><td class="num">—</td><td class="num">~1.8</td><td class="num">~11%</td><td class="num">~60%</td><td>$410–$692</td><td>Defense</td></tr>
+<tr><td class="ticker">XOM</td><td>ExxonMobil</td><td>US</td><td class="num">$155.29</td><td class="num">+0.7%</td><td class="num">$643B</td><td class="num">26.6</td><td class="num">—</td><td class="num">$5.94</td><td class="num">—</td><td class="num">—</td><td class="num">0.18</td><td class="num">~11%</td><td class="num">9.9%</td><td>$101–$176</td><td>Energy</td></tr>
+<tr><td class="ticker">CVX</td><td>Chevron</td><td>US</td><td class="num">~$165</td><td class="num">+0.5%</td><td class="num">~$295B</td><td class="num">~17</td><td class="num">—</td><td class="num">~$10</td><td class="num">—</td><td class="num">—</td><td class="num">~0.20</td><td class="num">—</td><td class="num">—</td><td>—</td><td>Energy</td></tr>
+<tr><td class="ticker">FUTU</td><td>Futu Holdings</td><td>US</td><td class="num">$89.76</td><td class="num">-27.5%</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td>—</td><td>Financials</td></tr>
+<tr><td class="ticker">GKOS</td><td>Glaukos</td><td>US</td><td class="num">$120.23</td><td class="num">-13.5%</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td>—</td><td>Medical Device</td></tr>
+<tr><td class="ticker">SMMT</td><td>Summit Therapeutics</td><td>US</td><td class="num">~$13</td><td class="num">—</td><td class="num">—</td><td class="num">n/a</td><td class="num">—</td><td class="num">neg</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td>—</td><td>Biotech</td></tr>
+<tr><td class="ticker">RGTI</td><td>Rigetti Computing</td><td>US</td><td class="num">$26.42</td><td class="num">+19.9%</td><td class="num">—</td><td class="num">n/a</td><td class="num">—</td><td class="num">neg</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td>—</td><td>Quantum</td></tr>
+<tr><td class="ticker">RELIANCE</td><td>Reliance Industries</td><td>IN</td><td class="num">₹1,359.70</td><td class="num">flat</td><td class="num">₹18.33T</td><td class="num">22.8</td><td class="num">2.04</td><td class="num">₹59.69</td><td class="num">₹10.57Lcr</td><td class="num">₹95,754 Cr</td><td class="num">0.44</td><td class="num">~9%</td><td class="num">~8.9%</td><td>₹1,290–₹1,612</td><td>Energy/Conglom</td></tr>
+<tr><td class="ticker">AXISBANK</td><td>Axis Bank</td><td>IN</td><td class="num">₹1,263.10</td><td class="num">+2.7%</td><td class="num">₹3.90Lcr</td><td class="num">15.94</td><td class="num">~2.0</td><td class="num">~₹79</td><td class="num">₹162,212 Cr</td><td class="num">₹26,385 Cr</td><td class="num">~9 (lev)</td><td class="num">~16% (NIM)</td><td class="num">~12%</td><td>₹1,043–₹1,418</td><td>Banking</td></tr>
+<tr><td class="ticker">ICICIBANK</td><td>ICICI Bank</td><td>IN</td><td class="num">—</td><td class="num">+2.0%</td><td class="num">~₹10Lcr</td><td class="num">~18</td><td class="num">~3.2</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">~17%</td><td>—</td><td>Banking</td></tr>
+<tr><td class="ticker">HDFCBANK</td><td>HDFC Bank</td><td>IN</td><td class="num">—</td><td class="num">+1.0%</td><td class="num">~₹14Lcr</td><td class="num">~20</td><td class="num">~2.7</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">~15%</td><td>—</td><td>Banking</td></tr>
+<tr><td class="ticker">HAL</td><td>Hindustan Aeronautics</td><td>IN</td><td class="num">₹4,368.40</td><td class="num">flat</td><td class="num">₹2.98Lcr</td><td class="num">~36</td><td class="num">~9</td><td class="num">~₹125</td><td class="num">₹309.81B</td><td class="num">₹83.64B</td><td class="num">~0.05</td><td class="num">~27%</td><td class="num">~25%</td><td>₹3,046–₹5,166</td><td>Defense</td></tr>
+<tr><td class="ticker">BEL</td><td>Bharat Electronics</td><td>IN</td><td class="num">₹416.55</td><td class="num">-0.9%</td><td class="num">~₹3.05Lcr</td><td class="num">~45</td><td class="num">~14</td><td class="num">~₹9.3</td><td class="num">—</td><td class="num">~₹5,000 Cr</td><td class="num">~0.0</td><td class="num">~22%</td><td class="num">~26%</td><td>—</td><td>Defense</td></tr>
+<tr><td class="ticker">BDL</td><td>Bharat Dynamics</td><td>IN</td><td class="num">₹1,312.50</td><td class="num">+0.7%</td><td class="num">~₹48,000 Cr</td><td class="num">~75</td><td class="num">~12</td><td class="num">~₹17</td><td class="num">—</td><td class="num">—</td><td class="num">~0.0</td><td class="num">~18%</td><td class="num">~17%</td><td>—</td><td>Defense</td></tr>
+<tr><td class="ticker">MAZDOCK</td><td>Mazagon Dock</td><td>IN</td><td class="num">₹2,469.10</td><td class="num">+0.6%</td><td class="num">~₹1Lcr</td><td class="num">~35</td><td class="num">~9</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">~0.0</td><td class="num">—</td><td class="num">~30%</td><td>—</td><td>Defense</td></tr>
+<tr><td class="ticker">SUNPHARMA</td><td>Sun Pharmaceutical</td><td>IN</td><td class="num">₹1,669.20</td><td class="num">-2.7%</td><td class="num">₹4.00Lcr</td><td class="num">38.19</td><td class="num">5.15</td><td class="num">₹43.70</td><td class="num">—</td><td class="num">—</td><td class="num">~0.05</td><td class="num">~22%</td><td class="num">~17%</td><td>₹1,547–₹1,851</td><td>Pharma</td></tr>
+<tr><td class="ticker">INDIGO</td><td>InterGlobe Aviation</td><td>IN</td><td class="num">₹4,230.30</td><td class="num">-1.1%</td><td class="num">₹1.67Lcr</td><td class="num">~30</td><td class="num">~10</td><td class="num">~₹140</td><td class="num">~₹85,000 Cr</td><td class="num">~₹5,400 Cr</td><td class="num">~high</td><td class="num">~8%</td><td class="num">—</td><td>₹3,895–₹6,232</td><td>Airlines</td></tr>
+<tr><td class="ticker">ITC</td><td>ITC Ltd</td><td>IN</td><td class="num">—</td><td class="num">-2.0%</td><td class="num">~₹5.0Lcr</td><td class="num">~28</td><td class="num">~7</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">~0.0</td><td class="num">~30%</td><td class="num">~25%</td><td>—</td><td>FMCG</td></tr>
+<tr><td class="ticker">POWERGRID</td><td>Power Grid Corp</td><td>IN</td><td class="num">—</td><td class="num">-1.8%</td><td class="num">~₹2.6Lcr</td><td class="num">~18</td><td class="num">~3</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">~1.5</td><td class="num">~30%</td><td class="num">~18%</td><td>—</td><td>Utilities</td></tr>
+<tr><td class="ticker">INFY</td><td>Infosys</td><td>IN</td><td class="num">—</td><td class="num">-1.5%</td><td class="num">~₹6.3Lcr</td><td class="num">~25</td><td class="num">~7</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">~0.1</td><td class="num">~21%</td><td class="num">~28%</td><td>—</td><td>IT Services</td></tr>
+<tr><td class="ticker">GRASIM</td><td>Grasim Industries</td><td>IN</td><td class="num">—</td><td class="num">+6.3% (May 21)</td><td class="num">—</td><td class="num">~30</td><td class="num">~2.0</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">~0.5</td><td class="num">~7%</td><td class="num">~8%</td><td>—</td><td>Cement/Chem</td></tr>
+<tr><td class="ticker">RAMCOSYS</td><td>Ramco Systems</td><td>IN</td><td class="num">₹469.90</td><td class="num">+20.0%</td><td class="num">~₹1,500 Cr</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td>—</td><td>Software</td></tr>
+<tr><td class="ticker">ONGC</td><td>Oil &amp; Natural Gas</td><td>IN</td><td class="num">—</td><td class="num">—</td><td class="num">~₹3.4Lcr</td><td class="num">~8</td><td class="num">~1.0</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">~0.4</td><td class="num">~15%</td><td class="num">~14%</td><td>—</td><td>Energy</td></tr>
+
+        <!-- Each row:
+          <tr>
+            <td class="ticker">AAPL</td>
+            <td>Apple Inc.</td>
+            <td>US</td>
+            <td class="num">$XXX.XX</td>
+            <td class="num">+X.X%</td>
+            <td class="num">$X.XT</td>
+            <td class="num">XX.X</td>
+            <td class="num">XX.X</td>
+            <td class="num">$X.XX</td>
+            <td class="num">$XXXb</td>
+            <td class="num">$XXb</td>
+            <td class="num">X.XX</td>
+            <td class="num">XX%</td>
+            <td class="num">XX%</td>
+            <td>$XXX–$XXX</td>
+            <td>Technology</td>
+          </tr>
+        -->
+      </tbody>
+    </table>
+  </div>
+
+  <footer class="disclaimer">
+    <strong>Disclaimer:</strong> This report is generated from public news sources and financial data and is for informational purposes only. It is not investment advice. Stock predictions are inherently uncertain; geopolitical events are particularly difficult to forecast; do your own research and consult a licensed financial advisor before making investment decisions.
+  </footer>
+
+</div>
+
+<script>
+  // Theme toggle
+  function toggleTheme() {
+    const html = document.documentElement;
+    html.setAttribute('data-theme', html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  }
+
+  // Sortable fundamentals table
+  (function() {
+    const table = document.getElementById('fundamentals-table');
+    if (!table) return;
+    const headers = table.querySelectorAll('th');
+    const tbody = table.querySelector('tbody');
+    let sortState = { col: null, asc: true };
+
+    headers.forEach((th, idx) => {
+      const indicator = document.createElement('span');
+      indicator.className = 'sort-indicator';
+      indicator.textContent = '↕';
+      th.appendChild(indicator);
+      th.addEventListener('click', () => sortBy(idx, th.dataset.numeric === 'true'));
+    });
+
+    function parseNum(s) {
+      if (s == null) return -Infinity;
+      const cleaned = String(s).replace(/[%,$₹+]/g, '').trim();
+      // Handle suffixes: T, B, M, K, cr (crore), L (lakh)
+      const match = cleaned.match(/^(-?[\d.]+)\s*([TBMKtbmk]|cr|Cr|CR|L|l)?/);
+      if (!match) return -Infinity;
+      let n = parseFloat(match[1]);
+      const suf = (match[2] || '').toLowerCase();
+      if (suf === 't') n *= 1e12;
+      else if (suf === 'b') n *= 1e9;
+      else if (suf === 'm') n *= 1e6;
+      else if (suf === 'k') n *= 1e3;
+      else if (suf === 'cr') n *= 1e7;
+      else if (suf === 'l') n *= 1e5;
+      return isNaN(n) ? -Infinity : n;
+    }
+
+    function sortBy(colIdx, numeric) {
+      const rows = Array.from(tbody.querySelectorAll('tr'));
+      const asc = sortState.col === colIdx ? !sortState.asc : true;
+      rows.sort((a, b) => {
+        const av = a.children[colIdx]?.textContent.trim() ?? '';
+        const bv = b.children[colIdx]?.textContent.trim() ?? '';
+        if (numeric) {
+          return (parseNum(av) - parseNum(bv)) * (asc ? 1 : -1);
+        }
+        return av.localeCompare(bv) * (asc ? 1 : -1);
+      });
+      rows.forEach(r => tbody.appendChild(r));
+      sortState = { col: colIdx, asc };
+      headers.forEach((h, i) => {
+        const ind = h.querySelector('.sort-indicator');
+        if (i === colIdx) ind.textContent = asc ? '↑' : '↓';
+        else ind.textContent = '↕';
+      });
+    }
+  })();
+</script>
+
+</body>
+</html>
